@@ -279,6 +279,19 @@ export default function MapScreen() {
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
 
+  // Detect Google Maps load failure (invalid API key, no internet, etc.)
+  useEffect(() => {
+    if (mapReady) return;
+    const timer = setTimeout(() => {
+      if (!mapReady) {
+        setMapError(
+          'Google Maps failed to load.\n\nCheck that your internet is on. If the map stays blank, the API key may need to be updated for this build.',
+        );
+      }
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, [mapReady]);
+
   //  Pre-warm tree data on mount
   useEffect(() => {
     prewarmTreeData();

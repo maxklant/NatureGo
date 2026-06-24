@@ -117,5 +117,11 @@ export async function saveSocialProfile(profile: SocialProfile): Promise<void> {
 // ---- Full reset ----
 
 export async function clearAllData(): Promise<void> {
-  await AsyncStorage.multiRemove(Object.values(KEYS));
+  const allKeys = [
+    ...Object.values(KEYS),
+    "@naturego_plantomon",
+    "@naturego_gym",
+    "@naturego_theme_prefs",
+  ];
+  await AsyncStorage.multiRemove(allKeys);
 }

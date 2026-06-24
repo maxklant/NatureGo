@@ -30,13 +30,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isLoading: true,
 
   initialize: async () => {
-    const hasSession = await storage.getSession();
-    if (hasSession) {
-      const user = await storage.getUser();
-      if (user) {
-        set({ user, isLoggedIn: true, isLoading: false });
-        return;
+    try {
+      const hasSession = await storage.getSession();
+      if (hasSession) {
+        const user = await storage.getUser();
+        if (user) {
+          set({ user, isLoggedIn: true, isLoading: false });
+          return;
+        }
       }
+    } catch {
+      // AsyncStorage unavailable — treat as logged out
     }
     set({ isLoading: false });
   },
