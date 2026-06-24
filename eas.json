@@ -1,0 +1,25 @@
+{
+  "cli": {
+    "version": ">= 18.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "GOOGLE_MAPS_API_KEY": "AIzaSyCGFEHWxhxtu3UgzZz-sQ-ItaGamzuV7b4",
+        "EXPO_PUBLIC_PLANTNET_API_KEY": "2b10iW70JAoLdIx5DPQ0j68uHO"
+      }
+    },
+    "production": {}
+  }
+}
