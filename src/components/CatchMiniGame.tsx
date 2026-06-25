@@ -113,6 +113,10 @@ export default function CatchMiniGame({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const qteTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const qteAnimRef = useRef<Animated.CompositeAnimation | null>(null);
+  const failTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const catchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const qteFlashTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const qtePhaseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Prevents triggerFail / triggerSuccess from firing more than once per game
   const gameEndedRef = useRef(false);
 
@@ -131,6 +135,22 @@ export default function CatchMiniGame({
     if (qteAnimRef.current) {
       qteAnimRef.current.stop();
       qteAnimRef.current = null;
+    }
+    if (failTimeoutRef.current) {
+      clearTimeout(failTimeoutRef.current);
+      failTimeoutRef.current = null;
+    }
+    if (catchTimeoutRef.current) {
+      clearTimeout(catchTimeoutRef.current);
+      catchTimeoutRef.current = null;
+    }
+    if (qteFlashTimeoutRef.current) {
+      clearTimeout(qteFlashTimeoutRef.current);
+      qteFlashTimeoutRef.current = null;
+    }
+    if (qtePhaseTimeoutRef.current) {
+      clearTimeout(qtePhaseTimeoutRef.current);
+      qtePhaseTimeoutRef.current = null;
     }
   }, []);
 
@@ -286,7 +306,7 @@ export default function CatchMiniGame({
         // Correct!
         vibrate();
         setQteFlash("green");
-        setTimeout(() => setQteFlash("none"), 300);
+        qteFlashTimeoutRef.current = setTimeout(() => setQteFlash("none"), 300);
 
         const updated = qteList.map((q, i) =>
           i === currentQteIdx ? { ...q, resolved: true, success: true } : q,
@@ -296,7 +316,7 @@ export default function CatchMiniGame({
         const nextIdx = currentQteIdx + 1;
         if (nextIdx >= qteList.length) {
           // All QTEs done → timber phase
-          setTimeout(() => setPhase("timber"), 400);
+          qtePhaseTimeoutRef.current = setTimeout(() => setPhase("timber"), 400);
         } else {
           setCurrentQteIdx(nextIdx);
         }
@@ -413,15 +433,15 @@ export default function CatchMiniGame({
       Animated.timing(flashAnim, {
         toValue: 1,
         duration: 200,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
       Animated.timing(flashAnim, {
         toValue: 0,
         duration: 800,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
     ]).start(() => {
-      setTimeout(onFail, 300);
+      failTimeoutRef.current = setTimeout(onFail, 300);
     });
   }, [clearTimers, onFail, flashAnim]);
 
@@ -443,15 +463,15 @@ export default function CatchMiniGame({
       Animated.timing(flashAnim, {
         toValue: 1,
         duration: 200,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
       Animated.timing(flashAnim, {
         toValue: 0,
         duration: 600,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
     ]).start(() => {
-      setTimeout(onCatch, 500);
+      catchTimeoutRef.current = setTimeout(onCatch, 500);
     });
   }, [clearTimers, onCatch, flashAnim, treeFallAnim]);
 
