@@ -92,9 +92,6 @@ export async function identifyPlant(
     const response = await fetch(url, {
       method: "POST",
       body: formData,
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
     });
 
     if (!response.ok) {
@@ -137,12 +134,11 @@ export async function searchPlantByName(
   }
 
   try {
-    const url = `${PLANTNET_API_URL}/species?lang=en&type=kt&api-key=${API_KEY}&q=${encodeURIComponent(name)}`;
+    const url = `${PLANTNET_API_URL}/species?lang=en&type=kt&api-key=${API_KEY}&prefix=${encodeURIComponent(name)}`;
 
     const response = await fetch(url);
 
     if (!response.ok) {
-      // Species search may not be available on all plans, fallback gracefully
       console.warn("[PlantNet] Species search error:", response.status);
       return null;
     }
@@ -154,12 +150,14 @@ export async function searchPlantByName(
     }
 
     const best = data[0];
+    const sciName: string = best.scientificNameWithoutAuthor ?? name;
+    const genus = sciName.split(" ")[0] ?? "Unknown";
     return {
-      scientificName: best.scientificNameWithoutAuthor ?? name,
+      scientificName: sciName,
       commonNames: best.commonNames ?? [],
-      family: best.family?.scientificNameWithoutAuthor ?? "Unknown",
-      genus: best.genus?.scientificNameWithoutAuthor ?? "Unknown",
-      imageUrl: best.images?.[0]?.url?.m ?? null,
+      family: "Unknown",
+      genus,
+      imageUrl: null,
       confidence: 1.0,
     };
   } catch (error) {
