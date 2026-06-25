@@ -113,6 +113,8 @@ export default function CatchMiniGame({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const qteTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const qteAnimRef = useRef<Animated.CompositeAnimation | null>(null);
+  // Prevents triggerFail / triggerSuccess from firing more than once per game
+  const gameEndedRef = useRef(false);
 
   const isTree = kingdom === "Tree";
 
@@ -146,6 +148,7 @@ export default function CatchMiniGame({
       setQteFlash("none");
       setTimberTaps(0);
 
+      gameEndedRef.current = false;
       timerBarAnim.setValue(1);
       flashAnim.setValue(0);
       sceneScaleAnim.setValue(0.8);
@@ -402,6 +405,8 @@ export default function CatchMiniGame({
 
   // ---- Trigger fail ----
   const triggerFail = useCallback(() => {
+    if (gameEndedRef.current) return;
+    gameEndedRef.current = true;
     setPhase("fail");
     clearTimers();
     Animated.sequence([
@@ -422,6 +427,8 @@ export default function CatchMiniGame({
 
   // ---- Trigger success ----
   const triggerSuccess = useCallback(() => {
+    if (gameEndedRef.current) return;
+    gameEndedRef.current = true;
     setPhase("success");
     clearTimers();
 
