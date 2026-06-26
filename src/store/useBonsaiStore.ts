@@ -44,9 +44,13 @@ export const useBonsaiStore = create<BonsaiState>((set, get) => ({
 
   initialize: async () => {
     if (get().initialized) return;
-    const eggs = await getBonsaiEggs();
-    const coupons = await getCoupons();
-    set({ eggs, coupons, initialized: true });
+    try {
+      const eggs = await getBonsaiEggs();
+      const coupons = await getCoupons();
+      set({ eggs, coupons, initialized: true });
+    } catch {
+      set({ initialized: true });
+    }
   },
 
   addEgg: (rarity: Rarity) => {

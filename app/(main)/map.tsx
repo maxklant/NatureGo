@@ -294,12 +294,12 @@ export default function MapScreen() {
 
   //  Pre-warm tree data on mount
   useEffect(() => {
-    prewarmTreeData();
-    loadCollections();
-    loadSlots();
-    initBonsai();
-    initGym();
-    initPlantomon();
+    try { prewarmTreeData(); } catch (e) { console.warn('[Map] prewarmTreeData:', e); }
+    loadCollections().catch(() => {});
+    loadSlots().catch(() => {});
+    initBonsai().catch(() => {});
+    initGym().catch(() => {});
+    initPlantomon().catch(() => {});
     startWatching();
     return () => {
       stopTrackingRef.current?.();

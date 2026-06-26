@@ -20,7 +20,7 @@ export default function RootLayout() {
   const isLoading = useAuthStore((s) => s.isLoading);
 
   useEffect(() => {
-    if (error) throw error;
+    if (error) console.warn('[NatureGo] Font load error:', error);
   }, [error]);
 
   useEffect(() => {

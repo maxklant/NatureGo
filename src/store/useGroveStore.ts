@@ -42,8 +42,12 @@ export const useGroveStore = create<GroveState>((set, get) => ({
   slots: [],
 
   loadSlots: async () => {
-    const slots = await storage.getGrowthSlots();
-    set({ slots });
+    try {
+      const slots = await storage.getGrowthSlots();
+      set({ slots });
+    } catch {
+      set({ slots: [] });
+    }
   },
 
   addSlot: async (specimenId: number) => {
@@ -107,8 +111,12 @@ export const useGroveStore = create<GroveState>((set, get) => ({
       const isGrown = newKm >= slot.requiredKm;
       return { ...slot, walkedKm: newKm, isGrown };
     });
-    await storage.saveGrowthSlots(updated);
     set({ slots: updated });
+    try {
+      await storage.saveGrowthSlots(updated);
+    } catch {
+      // in-memory update already applied
+    }
   },
 
   evolveSlot: async (slotId: string) => {

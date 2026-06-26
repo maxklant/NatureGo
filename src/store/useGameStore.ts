@@ -36,8 +36,12 @@ export const useGameStore = create<GameState>((set, get) => ({
   spawns: [],
 
   loadCollections: async () => {
-    const collections = await storage.getCollections();
-    set({ collections });
+    try {
+      const collections = await storage.getCollections();
+      set({ collections });
+    } catch {
+      set({ collections: [] });
+    }
   },
 
   addCollection: async (

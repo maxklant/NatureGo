@@ -34,7 +34,11 @@ async function getJSON<T>(key: string): Promise<T | null> {
 }
 
 async function setJSON<T>(key: string, value: T): Promise<void> {
-  await AsyncStorage.setItem(key, JSON.stringify(value));
+  try {
+    await AsyncStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore write failures — data is in memory even if storage fails
+  }
 }
 
 // ---- User ----
