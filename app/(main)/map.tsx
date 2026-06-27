@@ -37,6 +37,7 @@ import { useThemeStore } from "@/src/store/useThemeStore";
 import Constants from "expo-constants";
 import { Magnetometer } from "expo-sensors";
 import React, {
+  Component,
   useCallback,
   useEffect,
   useMemo,
@@ -57,6 +58,32 @@ import {
 import MapView, { Circle, Marker, PROVIDER_GOOGLE } from "react-native-maps";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
+
+// ---- Error boundary: catches render errors and shows them instead of crashing ----
+class MapErrorBoundary extends Component<
+  { children: React.ReactNode },
+  { error: string | null }
+> {
+  state = { error: null };
+  static getDerivedStateFromError(e: unknown) {
+    return { error: e instanceof Error ? e.message + '\n' + (e as Error).stack : String(e) };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, backgroundColor: '#0D1B0E', padding: 24, justifyContent: 'center' }}>
+          <Text style={{ color: '#EF5350', fontSize: 16, fontWeight: 'bold', marginBottom: 8 }}>
+            Map Error (tap to copy)
+          </Text>
+          <Text selectable style={{ color: '#F1F8E9', fontSize: 11, fontFamily: 'monospace' }}>
+            {this.state.error}
+          </Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // Expo Go cannot load native modules like react-native-maps
 const IS_EXPO_GO =
@@ -221,7 +248,7 @@ const treeStyles = StyleSheet.create({
 // ==========================================
 // Main Screen Component
 // ==========================================
-export default function MapScreen() {
+function MapScreenInner() {
   const mapRef = useRef<MapView>(null);
   const theme = useThemeStore((s) => s.theme);
 
@@ -311,6 +338,7 @@ export default function MapScreen() {
     if (!userLocation) return;
     const { latitude, longitude } = userLocation;
 
+    try {
     // Real trees within 100m
     let spawns = getTreeSpawnsNear(
       latitude,
@@ -352,19 +380,22 @@ export default function MapScreen() {
 
     // Show ALL gyms on the map at all times
     setNearbyGyms(GYMS);
+    } catch (e) { console.warn('[Map] location update error:', e); }
 
-    if (followUser && mapRef.current) {
-      mapRef.current.animateToRegion(
-        {
-          latitude,
-          longitude,
-          latitudeDelta: 0.001,
-          longitudeDelta: 0.001,
-        },
-        400,
-      );
+    if (followUser && mapRef.current && mapReady) {
+      try {
+        mapRef.current.animateToRegion(
+          {
+            latitude,
+            longitude,
+            latitudeDelta: 0.001,
+            longitudeDelta: 0.001,
+          },
+          400,
+        );
+      } catch {}
     }
-  }, [userLocation]);
+  }, [userLocation, mapReady]);
 
   //  Compass (magnetometer)
   useEffect(() => {
@@ -1175,6 +1206,14 @@ export default function MapScreen() {
           />
         )}
     </View>
+  );
+}
+
+export default function MapScreen() {
+  return (
+    <MapErrorBoundary>
+      <MapScreenInner />
+    </MapErrorBoundary>
   );
 }
 
