@@ -6,7 +6,7 @@ Built during a hackathon. Android demo available below.
 
 ## Demo
 
-<video src="demo.mp4" controls width="360"></video>
+<video src="https://github.com/maxklant/NatureGo/releases/download/v1.0/demo.mp4" controls width="360"></video>
 
 ## Download
 
