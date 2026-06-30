@@ -64,6 +64,14 @@ export async function getCurrentLocation(
 export function startLocationTracking(
   onLocationUpdate: (coords: LocationCoords, distanceWalkedKm: number) => void,
 ): () => void {
+  // Clean up any existing subscription before starting a new one.
+  // This prevents orphaned subscriptions when the Android Activity restarts
+  // after the user grants location permission.
+  if (locationSubscription) {
+    locationSubscription.remove();
+    locationSubscription = null;
+  }
+
   totalWalkedKm = 0;
   lastPosition = null;
 

@@ -25,6 +25,7 @@ expo-env.d.ts
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+*.stackdump
 
 # macOS
 .DS_Store
@@ -40,3 +41,17 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# tooling / editor
+.vscode/
+.claude/
+.brain/
+CLAUDE.md
+
+# dev artifacts
+*.png
+shapefiles/
+*.csv
+
+# misc junk
+\#*

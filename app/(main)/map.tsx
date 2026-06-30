@@ -306,6 +306,11 @@ function MapScreenInner() {
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
 
+  // On web the stub MapView never fires onMapReady, so fake it immediately.
+  useEffect(() => {
+    if (Platform.OS === 'web') setMapReady(true);
+  }, []);
+
   // Detect Google Maps load failure (invalid API key, no internet, etc.)
   useEffect(() => {
     if (mapReady) return;
@@ -319,7 +324,15 @@ function MapScreenInner() {
     return () => clearTimeout(timer);
   }, [mapReady]);
 
-  //  Pre-warm tree data on mount
+  //  Track mount state to prevent state updates after unmount
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  //  Pre-warm tree data and initialize stores on mount
   useEffect(() => {
     try { prewarmTreeData(); } catch (e) { console.warn('[Map] prewarmTreeData:', e); }
     loadCollections().catch(() => {});
@@ -327,11 +340,23 @@ function MapScreenInner() {
     initBonsai().catch(() => {});
     initGym().catch(() => {});
     initPlantomon().catch(() => {});
+  }, []);
+
+  //  Start location tracking only after the map is fully ready (or has errored).
+  //  Deferring until mapReady ensures the native MapView is stable before we
+  //  start delivering location updates to it — this prevents a race condition
+  //  on Android where granting location permission can trigger an Activity
+  //  restart while the map is still initializing.
+  const locationStartedRef = useRef(false);
+  useEffect(() => {
+    if (locationStartedRef.current) return;
+    if (!mapReady && !mapError) return;
+    locationStartedRef.current = true;
     startWatching();
     return () => {
       stopTrackingRef.current?.();
     };
-  }, []);
+  }, [mapReady, mapError]);
 
   //  Refresh nearby trees + gyms when location changes
   useEffect(() => {
@@ -446,7 +471,9 @@ function MapScreenInner() {
           }
         }
         lastLocationRef.current = { latitude, longitude };
-        setUserLocation({ latitude, longitude });
+        if (isMountedRef.current) {
+          setUserLocation({ latitude, longitude });
+        }
       });
       stopTrackingRef.current = stop;
     } catch {
