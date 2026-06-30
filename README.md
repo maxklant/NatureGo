@@ -6,7 +6,7 @@ Built during a hackathon. Android demo available below.
 
 ## Demo
 
-<video src="WhatsApp Video 2026-06-30 at 11.37.55.mp4" controls width="360"></video>
+<video src="demo.mp4" controls width="360"></video>
 
 ## Download
 
